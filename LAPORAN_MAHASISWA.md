@@ -1,8 +1,8 @@
 # LAPORAN PRAKTIK KEAMANAN — PERTEMUAN 12
 
-**Nama:** [Muhammad Enda Mora]  
-**NIM:** [12523034]  
-**Repository GitHub:** [Diisi setelah repository dibuat]
+**Nama:** Muhammad Enda Mora  
+**NIM:** 12523034  
+**Repository GitHub:** https://github.com/endamora/wst12-security-lab
 
 ---
 
@@ -46,7 +46,9 @@ Tidak menambahkan dependency buatan hanya untuk memenuhi proses audit. Hasil pem
 
 **Bukti pemeriksaan ulang:**
 
-Pemeriksaan `bun audit` menghasilkan pesan `missing lockfile, nothing to audit`. Audit dependency belum dapat diselesaikan karena tidak tersedia lockfile.
+Pemeriksaan `bun audit` secara lokal menghasilkan pesan `missing lockfile, nothing to audit`.
+
+Hasil yang sama juga ditemukan ketika GitHub Actions menjalankan tahap audit dependency. Dengan demikian, audit dependency belum berhasil dilakukan karena tidak tersedia lockfile yang dapat diperiksa.
 
 ---
 
@@ -69,7 +71,7 @@ git check-ignore -v .env
 Hasil:
 
 ```text
-.gitignore:1:.env .env
+.gitignore:1:.env       .env
 ```
 
 Pemeriksaan kredensial demo:
@@ -81,7 +83,7 @@ git check-ignore -v config/demo-credentials.txt
 Hasil:
 
 ```text
-.gitignore:9:/config/demo-credentials.txt config/demo-credentials.txt
+.gitignore:9:/config/demo-credentials.txt       config/demo-credentials.txt
 ```
 
 **Perbaikan:**
@@ -114,7 +116,7 @@ Hasil `git status --short --ignored` menunjukkan:
 
 File `.env.example` tetap dapat dimasukkan ke repository, sedangkan `.env` dan folder kredensial demo diabaikan oleh Git.
 
-Pada saat staging dan commit, file `.env` serta `config/demo-credentials.txt` tidak ditemukan dalam daftar file yang dimasukkan.
+Pada saat staging dan commit, file `.env` serta `config/demo-credentials.txt` tidak ditemukan dalam daftar file yang dimasukkan ke repository.
 
 ---
 
@@ -157,7 +159,7 @@ Validasi harga:
 - Menolak harga nol dan negatif.
 - Membatasi harga maksimal satu miliar.
 
-Pada file `public/index.html`, penggunaan `innerHTML` diganti menjadi `textContent` untuk menampilkan data produk sebagai teks biasa sehingga input pengguna tidak diproses sebagai HTML.
+Pada file `public/index.html`, penggunaan `innerHTML` diganti menjadi `textContent` untuk menampilkan data produk sebagai teks biasa sehingga input pengguna tidak diinterpretasikan sebagai HTML.
 
 File pengujian `tests/validation.test.ts` tidak diubah.
 
@@ -171,6 +173,8 @@ Ran 10 tests across 1 file.
 ```
 
 Seluruh 10 pengujian berhasil dijalankan.
+
+Hasil pengujian melalui GitHub Actions juga menunjukkan bahwa langkah pengujian berhasil diselesaikan.
 
 **Penjelasan keamanan query database:**
 
@@ -191,26 +195,60 @@ Hal ini membantu mencegah SQL Injection dibandingkan dengan menyusun query mengg
 
 ## 4. GitHub Actions
 
-**URL workflow run:**
+URL workflow run:
 
-Belum tersedia. Repository GitHub belum dihubungkan dengan repository lokal.
+https://github.com/endamora/wst12-security-lab/actions/runs/48791749121/job/150006359056
 
-**Status dan langkah yang diperiksa:**
+Repository: https://github.com/endamora/wst12-security-lab
 
-File `.github/workflows/security.yml` telah tersedia di project.
+Status dan langkah yang diperiksa:
 
-Workflow dikonfigurasi untuk berjalan ketika terdapat `push` dan `pull_request`.
+GitHub Actions berhasil dijalankan ketika terdapat push ke branch main.
 
-Langkah pemeriksaan yang tercantum:
-1. Checkout repository.
-2. Menyiapkan Bun.
-3. Menjalankan `bun install`.
-4. Menjalankan `bun test`.
-5. Menjalankan `bun audit`.
+Workflow yang digunakan adalah Security & Tests dengan job bernama verify.
 
-**Bukti perbaikan jika pernah gagal:**
+Informasi workflow:
 
-Belum tersedia karena workflow GitHub Actions belum dijalankan.
+Branch: main
+
+Commit: 0b7bc8e
+
+Commit message: docs: complete practical security report
+
+Nomor workflow run: #1
+
+Status akhir: Failure
+
+Hasil pemeriksaan setiap langkah:
+
+Set up job: berhasil.
+
+Ambil kode dari repository: berhasil.
+
+Siapkan Bun: berhasil.
+
+Pasang dependency dan buat lockfile jika diperlukan: berhasil dijalankan.
+
+Jalankan pengujian: berhasil.
+
+Audit dependency: gagal.
+
+Penyebab kegagalan:
+
+Langkah bun audit menghasilkan pesan:
+
+error: missing lockfile, nothing to audit
+note: run 'bun install' first
+
+Kegagalan terjadi karena project tidak memiliki lockfile yang dapat digunakan untuk pemeriksaan dependency.
+
+Dengan demikian, kegagalan keseluruhan workflow disebabkan oleh tahap audit dependency, bukan oleh pengujian validasi.
+
+Bukti perbaikan jika pernah gagal:
+
+Tidak dilakukan penambahan dependency buatan hanya untuk menghilangkan pesan error.
+
+Hasil kegagalan dicatat sebagai keterbatasan pemeriksaan audit dependency. Sementara itu, langkah pengujian otomatis berhasil dijalankan oleh GitHub Actions.
 
 ---
 
@@ -226,15 +264,23 @@ Meminta bantuan untuk menganalisis struktur project, memahami kesalahan pada fun
 
 **Bagian yang digunakan:**
 
-Bantuan digunakan untuk menganalisis kode `src/validation.ts`, memberikan saran perubahan validasi, memperbaiki penyajian data pada `public/index.html`, serta memahami konfigurasi `.gitignore` dan hasil pemeriksaan Git.
+Bantuan digunakan untuk:
+- Menganalisis struktur dan fungsi file project.
+- Memberikan saran perbaikan fungsi validasi pada `src/validation.ts`.
+- Memperbaiki penyajian data pada `public/index.html` untuk mengurangi risiko XSS.
+- Memahami pengelolaan konfigurasi rahasia melalui `.gitignore`.
+- Menganalisis hasil pengujian lokal dan GitHub Actions.
+- Menyusun dokumentasi hasil praktikum.
 
 **Cara saya memverifikasi:**
 
-Setiap perubahan diperiksa melalui kode sumber dan dijalankan kembali pada lingkungan lokal.
+Setiap perubahan diperiksa melalui kode sumber dan diuji kembali menggunakan perintah pada terminal.
 
 Hasil pengujian `bun test` setelah perbaikan menunjukkan 10 pengujian berhasil dan tidak ada pengujian yang gagal.
 
-Pemeriksaan konfigurasi rahasia juga dilakukan menggunakan `git check-ignore` dan `git status`.
+Pemeriksaan konfigurasi rahasia dilakukan menggunakan `git check-ignore` dan `git status`.
+
+Hasil GitHub Actions juga diperiksa melalui log workflow untuk mengetahui langkah yang berhasil dan penyebab kegagalan audit dependency.
 
 ---
 
@@ -244,8 +290,8 @@ Praktikum ini memberikan pemahaman mengenai pentingnya pemeriksaan dependency, p
 
 Pengujian otomatis membantu memastikan fungsi aplikasi memenuhi skenario yang telah ditentukan. Namun, keberhasilan seluruh pengujian tidak berarti aplikasi sepenuhnya bebas dari kerentanan karena pengujian hanya mencakup skenario yang telah disediakan.
 
-Audit dependency juga memiliki keterbatasan. Pada project ini, pemeriksaan tidak dapat diselesaikan karena tidak tersedia lockfile dan tidak terdapat dependency yang dideklarasikan dalam package manifest.
+Audit dependency juga memiliki keterbatasan. Pada project ini, pemeriksaan tidak dapat diselesaikan karena tidak tersedia lockfile dan tidak terdapat dependency yang dideklarasikan dalam package manifest. Oleh karena itu, hasil audit tidak dapat digunakan untuk menyimpulkan bahwa dependency project bebas dari kerentanan.
 
 Pengujian integrasi aplikasi dengan MySQL melalui Docker belum dilakukan karena keterbatasan sumber daya laptop. Oleh karena itu, fungsi integrasi database dan pengujian langsung melalui browser belum dapat dinyatakan berhasil.
 
-GitHub Actions juga masih menunggu proses pengiriman repository ke GitHub.
+GitHub Actions telah berhasil menjalankan pengujian otomatis, tetapi workflow berakhir dengan status gagal karena tahap audit dependency tidak dapat dilakukan. Hal ini menunjukkan bahwa pengujian otomatis dan audit dependency merupakan dua pemeriksaan yang memiliki tujuan serta keterbatasan berbeda.
