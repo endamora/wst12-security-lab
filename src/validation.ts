@@ -1,0 +1,27 @@
+
+export function validateProductName(value: unknown): string | null {
+  if (typeof value !== "string") return null;
+
+  const name = value.trim();
+
+  if (name.length === 0 || name.length > 60) {
+    return null;
+  }
+
+  return name;
+}
+
+export function validatePrice(value: unknown): number | null {
+  if (typeof value !== "number") return null;
+
+  if (
+    !Number.isFinite(value) ||
+    !Number.isInteger(value) ||
+    value <= 0 ||
+    value > 1_000_000_000
+  ) {
+    return null;
+  }
+
+  return value;
+}

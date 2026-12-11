@@ -1,0 +1,9 @@
+.env
+.env.*
+!.env.example
+node_modules/
+bun.lockb
+dist/
+.DS_Store
+# Kredensial demo untuk latihan, jangan masukkan ke Git
+/config/demo-credentials.txt
